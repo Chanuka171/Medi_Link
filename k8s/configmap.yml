@@ -6,6 +6,9 @@ metadata:
 data:
   EUREKA_URL: "http://service-discovery:8761/eureka"
   RABBIT_HOST: "rabbitmq"
+  AUTH_BASE_URL: "http://auth-service:8081"
+  PATIENT_BASE_URL: "http://patient-service:8086"
+  DOCTOR_BASE_URL: "http://doctor-service:8084"
   JITSI_BASE_URL: "https://meet.jit.si"
   AI_SYMPTOM_ENABLED: "false"
   AI_SYMPTOM_BASE_URL: "http://ai-symptom-service:8000"

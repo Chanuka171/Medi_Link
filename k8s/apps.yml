@@ -17,6 +17,13 @@ spec:
         - name: service-discovery
           image: medilink/service-discovery:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 8761
           env:
@@ -70,6 +77,13 @@ spec:
         - name: auth-service
           image: medilink/auth-service:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 8081
           env:
@@ -153,6 +167,13 @@ spec:
         - name: appointment-service
           image: medilink/appointment-service:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 8082
           env:
@@ -235,6 +256,13 @@ spec:
         - name: notification-service
           image: medilink/notification-service:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 8083
           env:
@@ -271,11 +299,20 @@ spec:
                   name: medilink-secrets
                   key: INTERNAL_API_TOKEN
             - name: APP_AUTH_BASE_URL
-              value: "http://auth-service:8081"
+              valueFrom:
+                configMapKeyRef:
+                  name: medilink-config
+                  key: AUTH_BASE_URL
             - name: APP_PATIENT_BASE_URL
-              value: "http://patient-service:8086"
+              valueFrom:
+                configMapKeyRef:
+                  name: medilink-config
+                  key: PATIENT_BASE_URL
             - name: APP_DOCTOR_BASE_URL
-              value: "http://doctor-service:8084"
+              valueFrom:
+                configMapKeyRef:
+                  name: medilink-config
+                  key: DOCTOR_BASE_URL
             - name: APP_BREVO_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -354,6 +391,13 @@ spec:
         - name: api-gateway
           image: medilink/api-gateway:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 8090
           env:
@@ -417,6 +461,13 @@ spec:
         - name: patient-service
           image: medilink/patient-service:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 8086
           env:
@@ -500,6 +551,13 @@ spec:
         - name: doctor-service
           image: medilink/doctor-service:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 8084
           env:
@@ -588,6 +646,13 @@ spec:
         - name: payment-service
           image: medilink/payment-service:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 8085
           env:
@@ -694,6 +759,13 @@ spec:
         - name: prescription-service
           image: medilink/prescription-service:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 8088
           env:
@@ -767,6 +839,13 @@ spec:
         - name: telemedicine-service
           image: medilink/telemedicine-service:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 8087
           env:
@@ -852,6 +931,13 @@ spec:
         - name: symptom-checker-service
           image: medilink/symptom-checker-service:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 8089
           env:
@@ -946,6 +1032,13 @@ spec:
         - name: ai-symptom-service
           image: medilink/ai-symptom-service:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 8000
           env:
@@ -1007,6 +1100,13 @@ spec:
         - name: frontend
           image: medilink/frontend:0.1.0
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
           ports:
             - containerPort: 80
           livenessProbe:

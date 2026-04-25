@@ -23,6 +23,7 @@ public class BrevoEmailSender {
 	private final String apiKey;
 	private final String fromEmail;
 	private final String fromName;
+	private final boolean enabled;
 
 	public BrevoEmailSender(RestTemplateBuilder restTemplateBuilder,
 	                       @Value("${app.brevo.api-key:}") String apiKey,
@@ -32,25 +33,45 @@ public class BrevoEmailSender {
 				.setConnectTimeout(Duration.ofSeconds(3))
 				.setReadTimeout(Duration.ofSeconds(8))
 				.build();
-		this.apiKey = apiKey == null ? "" : apiKey;
-		this.fromEmail = fromEmail == null ? "" : fromEmail;
-		this.fromName = fromName == null ? "" : fromName;
+		this.apiKey = apiKey == null ? "" : apiKey.trim();
+		this.fromEmail = fromEmail == null ? "" : fromEmail.trim();
+		this.fromName = fromName == null ? "" : fromName.trim();
+		this.enabled = !this.apiKey.isBlank() && !this.fromEmail.isBlank();
 
 		log.info(
 				"Brevo email sender configured: enabled={} from={} apiKeyLen={} ",
-				isEnabled(),
+				enabled,
 				safeEmail(this.fromEmail),
 				this.apiKey.length()
 		);
+
+		if (!enabled) {
+			log.warn(
+					"Brevo email sender is disabled. Set APP_BREVO_API_KEY and APP_BREVO_FROM_EMAIL (or app.brevo.api-key/app.brevo.from-email)."
+			);
+		}
 	}
 
 	public boolean isEnabled() {
-		return !apiKey.isBlank() && !fromEmail.isBlank();
+		return enabled;
 	}
 
 	public void send(String toEmail, String subject, String textBody) {
-		if (!isEnabled()) return;
-		if (toEmail == null || toEmail.isBlank()) return;
+		if (!enabled) {
+			log.debug("Brevo send skipped: sender disabled by configuration");
+			return;
+		}
+		if (toEmail == null || toEmail.isBlank()) {
+			log.warn("Brevo send skipped: recipient email is empty");
+			return;
+		}
+
+		toEmail = toEmail.trim();
+		if (!toEmail.contains("@")) {
+			log.warn("Brevo send skipped: recipient email appears invalid ({})", safeEmail(toEmail));
+			return;
+		}
+
 		if (subject == null || subject.isBlank()) subject = "Notification";
 		if (textBody == null) textBody = "";
 

@@ -54,6 +54,25 @@ function minutesOf(t: string) {
   return h * 60 + m
 }
 
+function validateDoctorProfilePayload(input: {
+  fullName: string
+  registrationNo: string
+  specialization: string
+  bio: string
+  clinicAddress: string
+  yearsOfExperience: number | null
+  consultationFeeLkr: number | null
+}) {
+  if (!input.fullName.trim()) return 'Full name is required'
+  if (!input.registrationNo.trim()) return 'Registration number is required'
+  if (!input.specialization.trim()) return 'Specialization is required'
+  if (input.bio.trim().length > 1000) return 'Bio must be 1000 characters or fewer'
+  if (input.clinicAddress.trim().length > 500) return 'Clinic address must be 500 characters or fewer'
+  if (input.yearsOfExperience != null && input.yearsOfExperience > 80) return 'Years of experience must be 80 or less'
+  if (input.consultationFeeLkr != null && input.consultationFeeLkr > 500000) return 'Consultation fee must be 500000 LKR or less'
+  return null
+}
+
 export function DoctorProfilePage() {
   const [profile, setProfile] = useState<DoctorProfile | null>(null)
   const [fullName, setFullName] = useState('')
@@ -224,6 +243,20 @@ export function DoctorProfilePage() {
         return
       }
 
+      const payloadError = validateDoctorProfilePayload({
+        fullName,
+        registrationNo,
+        specialization,
+        bio,
+        clinicAddress,
+        yearsOfExperience: years,
+        consultationFeeLkr: fee,
+      })
+      if (payloadError) {
+        setError(payloadError)
+        return
+      }
+
       try {
         const res = await api.post<DoctorProfile>('/doctors/me/profile', {
           fullName: fullName.trim(),
@@ -272,6 +305,20 @@ export function DoctorProfilePage() {
       const fee = consultationFeeLkr.trim() ? Number.parseInt(consultationFeeLkr.trim(), 10) : null
       if (fee != null && (!Number.isFinite(fee) || fee < 0)) {
         setError('Consultation fee must be a non-negative number')
+        return
+      }
+
+      const payloadError = validateDoctorProfilePayload({
+        fullName,
+        registrationNo,
+        specialization,
+        bio,
+        clinicAddress,
+        yearsOfExperience: years,
+        consultationFeeLkr: fee,
+      })
+      if (payloadError) {
+        setError(payloadError)
         return
       }
 
@@ -389,13 +436,13 @@ export function DoctorProfilePage() {
           <div>
             <Label>Years of experience (optional)</Label>
             <div className="mt-1">
-              <Input type="number" min={0} value={yearsOfExperience} onChange={(e) => setYearsOfExperience(e.target.value)} placeholder="e.g., 5" />
+              <Input type="number" min={0} max={80} value={yearsOfExperience} onChange={(e) => setYearsOfExperience(e.target.value)} placeholder="e.g., 5" />
             </div>
           </div>
           <div>
             <Label>Consultation fee (LKR) (optional)</Label>
             <div className="mt-1">
-              <Input type="number" min={0} value={consultationFeeLkr} onChange={(e) => setConsultationFeeLkr(e.target.value)} placeholder="e.g., 2500" />
+              <Input type="number" min={0} max={500000} value={consultationFeeLkr} onChange={(e) => setConsultationFeeLkr(e.target.value)} placeholder="e.g., 2500" />
             </div>
           </div>
           <div className="md:col-span-2">
